@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PRO-CAM MODULAR ZOOM LAB 2026 (0.5x – 400.0x)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00ffcc;
+            --accent-secondary: #8b5cf6;
+            --bg-dark: #070a0f;
+            --panel-bg: rgba(13, 18, 26, 0.86);
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1017;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 204, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 204, 0.7);
+        }
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .interactive-surface {
+            touch-action: none;
+            cursor: grab;
+        }
+        .interactive-surface:active {
+            cursor: grabbing;
+        }
+        .active-card-ring {
+            box-shadow: 0 0 0 2px var(--accent), 0 12px 30px -8px rgba(0, 255, 204, 0.25);
+        }
+        @keyframes hapticFlash {
+            0% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.35; }
+        }
+        .haptic-pulse {
+            animation: hapticFlash 0.22s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HORNÍ STICKY HLEDÁČEK, OEM STRATEGIE & FYZIKA ==================== -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-3 py-2 sm:px-5">
+
+            <!-- Řádek 1: Název, OEM Strategy Selector a akční tlačítka -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="inline-flex w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                        PRO-CAM MODULAR ZOOM LAB <span class="text-xs font-bold text-teal-300 mono">2026</span>
+                    </h1>
+
+                    <!-- OEM Hardware Strategy Selector -->
+                    <div class="flex items-center gap-1.5 bg-slate-900/90 border border-white/10 rounded-xl px-2 py-1">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">OEM Strategie:</span>
+                        <select id="oemProfileSelect" class="bg-transparent text-xs font-bold text-teal-300 focus:outline-none cursor-pointer">
+                            <option value="samsung" class="bg-slate-900 text-white">Samsung S24 Ultra (0.6x–100x HW / 400x SW)</option>
+                            <option value="xiaomi" class="bg-slate-900 text-white">Xiaomi 14 Ultra (0.5x–120x HW / 400x SW)</option>
+                            <option value="vivo" class="bg-slate-900 text-white">Vivo X200 Ultra (0.6x–100x HW / 400x SW)</option>
+                            <option value="oppo" class="bg-slate-900 text-white">Oppo Find X8 Ultra (0.6x–120x HW / 400x SW)</option>
+                            <option value="honor" class="bg-slate-900 text-white">Honor Magic7 Pro (0.5x–100x HW / 400x SW)</option>
+                            <option value="pixel" class="bg-slate-900 text-white">Google Pixel 9 Pro (0.5x–30x HW / 400x SW)</option>
+                        </select>
+                    </div>
+
+                    <!-- Režim objektivu: AUTO vs Zamknutí fyzické čočky -->
+                    <div class="flex items-center gap-1.5 bg-slate-900/90 border border-white/10 rounded-xl px-2 py-1">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Čočka:</span>
+                        <select id="lensLockSelect" class="bg-transparent text-xs font-bold text-amber-300 focus:outline-none cursor-pointer">
+                            <option value="auto" class="bg-slate-900 text-white">AUTO (Logical Switching)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Akce: Zvuk haptiky, Compose Styler, Sbalení fyziky -->
+                <div class="flex items-center gap-1.5">
+                    <button id="btnAudioHaptic" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10 transition flex items-center gap-1" title="Volitelné jemné WebAudio cvaknutí při přejetí optické čočky">
+                        <span id="audioHapticIcon">🔇</span>
+                        <span class="hidden sm:inline">Haptika</span>
+                    </button>
+                    <button id="btnOpenStyler" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-lg shadow-teal-500/20 hover:brightness-110 transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        Compose Adapter &amp; UI
+                    </button>
+                    <button id="btnTogglePhysicsPanel" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">
+                        ⚙️ Fyzika
+                    </button>
+                </div>
+            </div>
+
+            <!-- Řádek 2: Hledáček + Konfigurátor fyziky -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+                <!-- LEVÁ ČÁST: HLEDÁČEK KAMERY + TELEMETRIE + PIP + DOCKED SLIDER -->
+                <div class="lg:col-span-7 relative rounded-2xl overflow-hidden border border-white/15 bg-black flex flex-col justify-between min-h-[250px] sm:min-h-[275px]">
+                    <canvas id="viewfinderCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+                    <div id="lensCrossfadeOverlay" class="pointer-events-none absolute inset-0 bg-white/0 transition-opacity duration-200"></div>
+
+                    <!-- Horní HUD hledáčku -->
+                    <div class="relative z-10 flex items-start justify-between p-2.5 gap-2 pointer-events-none">
+                        <!-- Telemetrie ZoomControlleru & OEM Strategie -->
+                        <div class="flex flex-col gap-1 bg-black/72 backdrop-blur-md px-3 py-2 rounded-xl border border-white/12 max-w-[70%]">
+                            <div class="flex items-baseline gap-2 flex-wrap">
+                                <span id="hudActualZoom" class="text-xl sm:text-2xl font-extrabold text-teal-300 mono leading-none">1.00x</span>
+                                <span class="text-[11px] text-slate-300 mono">(<span id="hudFocalLength">24</span>mm)</span>
+                                <span id="hudTargetZoomBadge" class="text-[10px] text-slate-400 mono">Cíl: 1.00x</span>
+                            </div>
+
+                            <!-- Rozdělení ZoomControlleru: HW Zoom × SW Crop = Total -->
+                            <div class="flex items-center gap-1.5 text-[10px] mono flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold" id="hudHwZoom">HW: 1.00x</span>
+                                <span class="text-slate-500">×</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-700/70 text-slate-300 font-bold" id="hudSwCrop">SW Crop: 1.00x</span>
+                                <span class="text-slate-500">|</span>
+                                <span id="hudActiveLens" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Wide 1.0x (200MP)</span>
+                            </div>
+
+                            <!-- Camera2 HAL Throttling & Haptic Tick indikátor -->
+                            <div class="flex items-center gap-2 text-[9px] mono text-slate-400">
+                                <span>UI: <strong id="hudUiFps" class="text-white">60</strong> fps</span>
+                                <span>HAL: <strong id="hudHalHz" class="text-amber-300">0</strong> Hz</span>
+                                <span id="hudHysteresisFlag" class="hidden px-1 rounded bg-amber-500/25 text-amber-300">HYST LOCK</span>
+                                <span id="hudHapticIndicator" class="px-1.5 py-0.5 rounded bg-white/5 text-slate-400 transition-all">HAPTIC TICK</span>
+                            </div>
+
+                            <!-- Dynamická rychlá tlačítka čoček podle vybraného OEM -->
+                            <div id="quickLensButtons" class="flex items-center gap-1 mt-0.5 flex-wrap pointer-events-auto">
+                                <!-- Generováno dynamicky dle OEM -->
+                            </div>
+                        </div>
+
+                        <!-- PIP Wide-Angle Tracker -->
+                        <div class="relative w-24 h-16 sm:w-32 sm:h-20 rounded-xl overflow-hidden border border-white/30 bg-slate-950 shadow-xl shrink-0">
+                            <canvas id="pipCanvas" class="w-full h-full block"></canvas>
+                            <div class="absolute top-0.5 left-1 text-[8px] font-bold tracking-wider uppercase text-white/90 bg-black/65 px-1 rounded">
+                                PIP TRACKER
+                            </div>
+                            <div id="pipModeBadge" class="absolute bottom-0.5 right-1 text-[8px] font-extrabold mono px-1 rounded bg-emerald-500/90 text-slate-950">
+                                HW OPTIC
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spodní HUD: Připnutý aktivní slider -->
+                    <div class="relative z-10 p-2 sm:px-3 sm:pb-2.5 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
+                        <div class="flex items-center justify-between text-[10px] text-slate-300 mb-1 px-1">
+                            <span id="dockedSliderName" class="font-bold text-teal-300 truncate">Aktivní: #1 Samsung S24 Ultra Pravítko</span>
+                            <span id="dockedVelocityReadout" class="mono text-slate-400 shrink-0 ml-2">0.0x/s</span>
+                        </div>
+                        <div class="w-full h-[68px] rounded-2xl flex items-center justify-center relative overflow-hidden">
+                            <canvas id="dockedSliderCanvas" class="w-full h-full block interactive-surface"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRAVÁ ČÁST: KONFIGURÁTOR DT-NEZÁVISLÉ FYZIKY A KŘIVEK -->
+                <div id="physicsControlPanel" class="lg:col-span-5 glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2 border border-white/10">
+                    <!-- Presety fyziky -->
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-300">Fyzika &amp; Křivky (dt-nezávislá)</span>
+                        <div class="flex flex-wrap gap-1">
+                            <button data-preset="samsung" class="preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40 hover:bg-teal-500/30">S24 Ultra</button>
+                            <button data-preset="cinema" class="preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 hover:bg-white/10">Cinema Fluid</button>
+                            <button data-preset="astro" class="preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 hover:bg-white/10">Astro 400x</button>
+                            <button data-preset="raw" class="preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 hover:bg-white/10">Tactical Raw</button>
+                        </div>
+                    </div>
+
+                    <!-- Režim fyziky + Křivka mapování + Max Zoom -->
+                    <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                        <div class="bg-slate-900/80 p-1.5 rounded-xl border border-white/5">
+                            <label class="block text-slate-400 mb-0.5">Engine fyziky</label>
+                            <select id="selPhysicsMode" class="w-full bg-slate-800 text-teal-300 font-bold rounded px-1 py-0.5 focus:outline-none">
+                                <option value="spring">Spring-Damper</option>
+                                <option value="lerp">Exp LERP</option>
+                                <option value="raw">Přímý (Raw)</option>
+                            </select>
+                        </div>
+                        <div class="bg-slate-900/80 p-1.5 rounded-xl border border-white/5">
+                            <label class="block text-slate-400 mb-0.5">Křivka stupnice</label>
+                            <select id="selCurveMode" class="w-full bg-slate-800 text-teal-300 font-bold rounded px-1 py-0.5 focus:outline-none">
+                                <option value="piecewise">Piecewise-Log</option>
+                                <option value="exp">Čistá Exp</option>
+                                <option value="hybrid">Hybridní přesná</option>
+                            </select>
+                        </div>
+                        <div class="bg-slate-900/80 p-1.5 rounded-xl border border-white/5">
+                            <label class="block text-slate-400 mb-0.5">Max Zoom limit</label>
+                            <select id="selMaxZoom" class="w-full bg-slate-800 text-amber-300 font-bold rounded px-1 py-0.5 focus:outline-none">
+                                <option value="400" selected>400x (Deep)</option>
+                                <option value="200">200x</option>
+                                <option value="100">100x</option>
+                                <option value="30">30x</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 6 jemných posuvníků fyziky -->
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Tuhost / Odezva</span>
+                                <span id="valStiffness" class="mono text-teal-300">72%</span>
+                            </div>
+                            <input id="inpStiffness" type="range" min="10" max="100" value="72" class="w-full accent-teal-400 h-1.5 bg-slate-700 rounded cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Setrvačnost (Fling)</span>
+                                <span id="valInertia" class="mono text-teal-300">88%</span>
+                            </div>
+                            <input id="inpInertia" type="range" min="0" max="98" value="88" class="w-full accent-teal-400 h-1.5 bg-slate-700 rounded cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Akcelerace prstu</span>
+                                <span id="valAccel" class="mono text-teal-300">1.8x</span>
+                            </div>
+                            <input id="inpAccel" type="range" min="5" max="35" value="18" class="w-full accent-teal-400 h-1.5 bg-slate-700 rounded cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Magnetický Snap</span>
+                                <span id="valSnap" class="mono text-teal-300">65%</span>
+                            </div>
+                            <input id="inpSnap" type="range" min="0" max="100" value="65" class="w-full accent-teal-400 h-1.5 bg-slate-700 rounded cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-300">Hysteréze čoček</span>
+                                <span id="valHysteresis" class="mono text-amber-300">6%</span>
+                            </div>
+                            <input id="inpHysteresis" type="range" min="0" max="15" value="6" class="w-full accent-amber-400 h-1.5 bg-slate-700 rounded cursor-pointer">
+                        </div>
+
+                        <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl border border-white/5 flex items-center justify-between">
+                            <span class="text-slate-300">Optický Morph</span>
+                            <input id="chkLensMorph" type="checkbox" checked class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HLAVNÍ GALERIE 24 UNIKÁTNÍCH ZOOM SLIDERŮ ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-5 sm:px-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-white">
+                    Galerie 24 modulárních Zoom Sliderů (plně živé + kolečko myši)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Každý ovladač dynamicky čte čočky a HW/SW hranici z aktivní OEM strategie. Klikni na <strong>„Připnout nahoru“</strong> nebo vyexportuj modulární <strong>Compose Adapter</strong>.
+                </p>
+            </div>
+
+            <!-- Filtry kategorií -->
+            <div class="flex flex-wrap gap-1.5" id="categoryFilterBar">
+                <button data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 transition">Všechny (24)</button>
+                <button data-cat="flagship" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Vlajkové lodě</button>
+                <button data-cat="cinema" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Filmové &amp; Fyzikální</button>
+                <button data-cat="precision" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Mikro-přesnost &amp; Astro</button>
+                <button data-cat="tactical" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Taktické &amp; 2D Gesta</button>
+            </div>
+        </div>
+
+        <!-- Mřížka 24 karet -->
+        <div id="slidersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- ==================== MODÁLNÍ OKNO: UI CUSTOMIZÉR & JETPACK COMPOSE ADAPTER EXPORT ==================== -->
+    <div id="stylerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6">
+        <div class="glass-panel w-full max-w-4xl rounded-3xl border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-900/80">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">
+                        Modulární Jetpack Compose Adapter &amp; UI Customizér
+                    </h3>
+                    <p id="modalSelectedSliderSubtitle" class="text-xs text-teal-300">
+                        Aktivní slider: #1 Samsung S24 Ultra Pravítko
+                    </p>
+                </div>
+                <button id="btnCloseStyler" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5">
+                <!-- Vizuální konfigurátor tématu -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+                        <label class="block text-xs font-bold text-slate-300 mb-2">Barevné téma</label>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button data-theme-color="#00ffcc" data-theme-sec="#8b5cf6" class="theme-swatch w-7 h-7 rounded-full bg-[#00ffcc] ring-2 ring-white" title="Cyan Tactical (Studio)"></button>
+                            <button data-theme-color="#ffd600" data-theme-sec="#ff9100" class="theme-swatch w-7 h-7 rounded-full bg-amber-400" title="Samsung Gold"></button>
+                            <button data-theme-color="#ef4444" data-theme-sec="#f97316" class="theme-swatch w-7 h-7 rounded-full bg-red-500" title="Xiaomi Leica Red"></button>
+                            <button data-theme-color="#ffffff" data-theme-sec="#94a3b8" class="theme-swatch w-7 h-7 rounded-full bg-white" title="Apple White"></button>
+                            <button data-theme-color="#ff3b30" data-theme-sec="#991b1b" class="theme-swatch w-7 h-7 rounded-full bg-rose-700 border border-rose-400" title="Night Astronomy Red"></button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-bold text-slate-300">Zaoblení kapsle</span>
+                            <span id="lblCornerRadius" class="mono text-teal-300">20dp</span>
+                        </div>
+                        <input id="inpCornerRadius" type="range" min="4" max="32" value="20" class="w-full accent-teal-400">
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-bold text-slate-300">Průhlednost pozadí</span>
+                            <span id="lblBgAlpha" class="mono text-teal-300">80%</span>
+                        </div>
+                        <input id="inpBgAlpha" type="range" min="25" max="95" value="80" class="w-full accent-teal-400">
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3 rounded-2xl border border-white/10">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-bold text-slate-300">Tloušťka rysek</span>
+                            <span id="lblTickWidth" class="mono text-teal-300">2.0dp</span>
+                        </div>
+                        <input id="inpTickWidth" type="range" min="10" max="35" value="20" class="w-full accent-teal-400">
+                    </div>
+                </div>
+
+                <!-- Vygenerovaný Jetpack Compose modulární kód -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Náhled modulárního Jetpack Compose Adapteru (připraveno pro ObjectDetectorStudio):
+                        </span>
+                        <button id="btnCopyCode" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 hover:brightness-110 transition">
+                            📋 Kopírovat Compose kód
+                        </button>
+                    </div>
+                    <pre id="generatedComposeCode" class="bg-slate-950 text-emerald-300 p-4 rounded-2xl border border-white/10 text-xs mono overflow-x-auto leading-relaxed max-h-[360px]"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifikace -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-teal-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-2xl shadow-xl">
+        Kód byl zkopírován do schránky!
+    </div>
+
+    <script>
+        /*************************************************************************
+         * 1. OEM HARDWARE STRATEGY PROFILES (Samsung, Xiaomi, Vivo, Oppo, Honor, Pixel)
+         *************************************************************************/
+        const OEM_PROFILES = {
+            samsung: {
+                name: 'Samsung S24 Ultra',
+                hwMax: 100.0,
+                lenses: [
+                    { id: 'uw', short: '0.6x', name: 'UW 0.6x (12MP)', zoom: 0.6, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: 'Wide 1.0x (200MP)', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele3', short: '3x', name: 'Tele 3.0x (10MP)', zoom: 3.0, color: '#a78bfa' },
+                    { id: 'tele5', short: '5x', name: 'Periscope 5.0x (50MP)', zoom: 5.0, color: '#f59e0b' }
+                ]
+            },
+            xiaomi: {
+                name: 'Xiaomi 14 Ultra',
+                hwMax: 120.0,
+                lenses: [
+                    { id: 'uw', short: '0.5x', name: 'UW 0.5x (50MP)', zoom: 0.5, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: '1" Main 1.0x', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele32', short: '3.2x', name: 'Floating Tele 3.2x', zoom: 3.2, color: '#a78bfa' },
+                    { id: 'tele5', short: '5x', name: 'Periscope 5.0x', zoom: 5.0, color: '#f59e0b' }
+                ]
+            },
+            vivo: {
+                name: 'Vivo X200 Ultra',
+                hwMax: 100.0,
+                lenses: [
+                    { id: 'uw', short: '0.6x', name: 'UW 0.6x', zoom: 0.6, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: 'Main 1.0x (35mm)', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele37', short: '3.7x', name: 'APO Tele 3.7x (200MP)', zoom: 3.7, color: '#f59e0b' }
+                ]
+            },
+            oppo: {
+                name: 'Oppo Find X8 Ultra',
+                hwMax: 120.0,
+                lenses: [
+                    { id: 'uw', short: '0.6x', name: 'UW 0.6x', zoom: 0.6, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: '1" Main 1.0x', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele3', short: '3x', name: 'Periscope 3.0x', zoom: 3.0, color: '#a78bfa' },
+                    { id: 'tele6', short: '6x', name: 'Super Periscope 6.0x', zoom: 6.0, color: '#f59e0b' }
+                ]
+            },
+            honor: {
+                name: 'Honor Magic7 Pro',
+                hwMax: 100.0,
+                lenses: [
+                    { id: 'uw', short: '0.5x', name: 'UW 0.5x', zoom: 0.5, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: 'Main 1.0x', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele25', short: '2.5x', name: '200MP Periscope 2.5x', zoom: 2.5, color: '#f59e0b' }
+                ]
+            },
+            pixel: {
+                name: 'Google Pixel 9 Pro',
+                hwMax: 30.0,
+                lenses: [
+                    { id: 'uw', short: '0.5x', name: 'UW 0.5x', zoom: 0.5, color: '#38bdf8' },
+                    { id: 'wide', short: '1x', name: 'Main 1.0x', zoom: 1.0, color: '#00ffcc' },
+                    { id: 'tele5', short: '5x', name: 'Tele 5.0x', zoom: 5.0, color: '#f59e0b' }
+                ]
+            }
+        };
+
+        /*************************************************************************
+         * 2. GLOBÁLNÍ STAV APLIKACE A FYZIKÁLNÍHO ENGINU
+         *************************************************************************/
+        const state = {
+            oemKey: 'samsung',
+            lockedLensId: 'auto', // 'auto' nebo konkrétní id čočky
+            maxZoomLimit: 400.0,
+
+            // Normalizovaná pozice 0..1 v aktuálním rozsahu [minZoom, maxZoomLimit]
+            targetNorm: 0.12,
+            actualNorm: 0.12,
+            springVelocity: 0.0,     // pro Spring-Damper (dt-nezávislé)
+            flingVelocity: 0.0,      // setrvačnost po švihu
+            continuousDriveRate: 0.0,// pro kolébky/joysticky/podržení tlačítek
+            isDraggingAny: false,
+
+            // Fyzika
+            physicsMode: 'spring',   // 'spring' | 'lerp' | 'raw'
+            curveMode: 'piecewise',  // 'piecewise' | 'exp' | 'hybrid'
+            stiffness: 0.72,         // 0.10 .. 1.00
+            inertiaDecay: 0.88,      // 0.00 .. 0.98
+            velocityAccel: 1.8,      // 0.5 .. 3.5
+            snapStrength: 0.65,      // 0.0 .. 1.0
+            hysteresisPct: 0.06,     // 0.0 .. 0.15
+            lensMorph: true,
+            audioHaptic: false,
+
+            // Sledování čočky a HAL telemetrie
+            activeLensIndex: 1,
+            activeSliderId: 1,
+            halCallCount: 0,
+            lastHalEmitTime: 0,
+            lastHalZoom: 1.0,
+            measuredHalHz: 0,
+            measuredUiFps: 60,
+            lastHapticStop: -1,
+
+            // Vizuální téma
+            accentColor: '#00ffcc',
+            secondaryColor: '#8b5cf6',
+            cornerRadius: 20,
+            bgAlpha: 0.80,
+            tickWidth: 2.0,
+
+            // Specifické stavy pro unikátní slidery
+            rockerDeflection: 0,     // #3, #16
+            lastFingerSpeed: 0,      // #7
+            gearRatio: 1.0,          // #14, #22 (1x až 25x přesnost)
+            coarseBandIndex: 0,      // #17
+            flywheelAngle: 0,        // #13
+            holdButtonDir: 0,        // #11, #19, #24
+            holdButtonStep: 0.1,     // #24
+            holdDuration: 0
+        };
+
+        // WebAudio kontext pro volitelné jemné haptické cvaknutí
+        let audioCtx = null;
+        function playHapticTick() {
+            const ind = document.getElementById('hudHapticIndicator');
+            if (ind) {
+                ind.classList.remove('haptic-pulse', 'bg-teal-400', 'text-slate-950');
+                void ind.offsetWidth;
+                ind.classList.add('haptic-pulse', 'bg-teal-400', 'text-slate-950');
+                setTimeout(() => {
+                    ind.classList.remove('bg-teal-400', 'text-slate-950');
+                }, 180);
+            }
+            if (!state.audioHaptic) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.018);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.022);
+            } catch (e) {}
+        }
+
+        function getOem() {
+            return OEM_PROFILES[state.oemKey];
+        }
+
+        function getMinZoom() {
+            const oem = getOem();
+            if (state.lockedLensId !== 'auto') {
+                const locked = oem.lenses.find(l => l.id === state.lockedLensId);
+                if (locked) return locked.zoom;
+            }
+            return oem.lenses[0].zoom;
+        }
+
+        function getActiveStops() {
+            const oem = getOem();
+            const minZ = getMinZoom();
+            const maxZ = state.maxZoomLimit;
+            const base = oem.lenses.map(l => l.zoom).concat([10, 30, 50, 100, 200, 400]);
+            const unique = Array.from(new Set(base))
+                .filter(z => z >= minZ - 0.001 && z <= maxZ + 0.001)
+                .sort((a, b) => a - b);
+            if (unique[0] > minZ) unique.unshift(minZ);
+            if (unique[unique.length - 1] < maxZ) unique.push(maxZ);
+            return unique;
+        }
+
+        /*************************************************************************
+         * 3. KŘIVKY MAPOVÁNÍ (Piecewise-Log / Čistá Exp / Hybridní přesná)
+         *************************************************************************/
+        function zoomToNorm(zoom) {
+            const minZ = getMinZoom();
+            const maxZ = state.maxZoomLimit;
+            const z = Math.max(minZ, Math.min(maxZ, zoom));
+            if (maxZ <= minZ) return 0;
+
+            if (state.curveMode === 'exp') {
+                return Math.log(z / minZ) / Math.log(maxZ / minZ);
+            } else if (state.curveMode === 'hybrid') {
+                // 55% dráhy věnováno přesnému rozsahu minZ .. 10x, zbytek 10x .. maxZ
+                const pivot = Math.min(10.0, maxZ);
+                if (minZ >= pivot) return Math.log(z / minZ) / Math.log(maxZ / minZ);
+                if (z <= pivot) {
+                    return 0.55 * (Math.log(z / minZ) / Math.log(pivot / minZ));
+                } else {
+                    return 0.55 + 0.45 * (Math.log(z / pivot) / Math.log(maxZ / pivot));
+                }
+            } else {
+                // Piecewise-Log podle OEM kotvících bodů
+                const stops = getActiveStops();
+                const segs = stops.length - 1;
+                if (segs <= 0) return 0;
+                for (let i = 0; i < segs; i++) {
+                    if (z >= stops[i] && z <= stops[i + 1]) {
+                        const local = Math.log(z / stops[i]) / Math.log(stops[i + 1] / stops[i]);
+                        return (i + local) / segs;
+                    }
+                }
+                return 1;
+            }
+        }
+
+        function normToZoom(norm) {
+            const n = Math.max(0, Math.min(1, norm));
+            const minZ = getMinZoom();
+            const maxZ = state.maxZoomLimit;
+            if (maxZ <= minZ) return minZ;
+
+            if (state.curveMode === 'exp') {
+                return minZ * Math.pow(maxZ / minZ, n);
+            } else if (state.curveMode === 'hybrid') {
+                const pivot = Math.min(10.0, maxZ);
+                if (minZ >= pivot) return minZ * Math.pow(maxZ / minZ, n);
+                if (n <= 0.55) {
+                    return minZ * Math.pow(pivot / minZ, n / 0.55);
+                } else {
+                    return pivot * Math.pow(maxZ / pivot, (n - 0.55) / 0.45);
+                }
+            } else {
+                const stops = getActiveStops();
+                const segs = stops.length - 1;
+                if (segs <= 0) return minZ;
+                const scaled = n * segs;
+                const idx = Math.min(segs - 1, Math.floor(scaled));
+                const frac = scaled - idx;
+                return stops[idx] * Math.pow(stops[idx + 1] / stops[idx], frac);
+            }
+        }
+
+        function formatZoom(z) {
+            if (z < 10) return z.toFixed(2) + 'x';
+            if (z < 100) return z.toFixed(1) + 'x';
+            return Math.round(z) + 'x';
+        }
+
+        /*************************************************************************
+         * 4. KATALOG 24 UNIKÁTNÍCH ZOOM SLIDERŮ
+         *************************************************************************/
+        const SLIDER_CATALOG = [
+            { id: 1, cat: 'flagship', title: '#1 Samsung S24 Ultra Pravítko (Ruler Dial)', badge: 'Vlajková loď', desc: 'Pohyblivá logaritmická stupnice pod středovou ryskou, OEM zastávky a 3D ztmavení okrajů.', type: 's24_ruler' },
+            { id: 2, cat: 'flagship', title: '#2 Apple iPhone Pro Obloukový Dial (Arc Wheel)', badge: '1-Palcový oblouk', desc: 'Zakřivený oblouk kopírující přirozenou dráhu palce s radiálními ryskami a popisky čoček.', type: 'iphone_arc' },
+            { id: 3, cat: 'cinema', title: '#3 Sony Cinema Servo Kolébka (W/T Rocker)', badge: 'Filmový nájezd', desc: 'Středová mrtvá zóna, kubická křivka rychlosti nájezdu a automatický návrat do středu.', type: 'sony_rocker' },
+            { id: 4, cat: 'flagship', title: '#4 Xiaomi Leica Knurled Focus Ring', badge: 'Kovový prstenec', desc: 'Vroubkovaný prstenec objektivu s kovovým odleskem, zobrazením ohniska v mm a silnou setrvačností.', type: 'leica_ring' },
+            { id: 5, cat: 'flagship', title: '#5 Google Pixel Pro Hybrid Pill', badge: 'Čočky + Posuvník', desc: 'Horní klikací kapsle OEM objektivů kombinovaná se spodním jemným posuvníkem.', type: 'pixel_pill' },
+            { id: 6, cat: 'precision', title: '#6 Dual-Zone (Hrubý + Mikro Vernier ±10%)', badge: 'Přesnost 0.01x', desc: 'Spodní dráha pokrývá celý rozsah, horní dráha slouží pro mikrometrické doladění ±10 %.', type: 'dual_zone' },
+            { id: 7, cat: 'tactical', title: '#7 Velocity-Sensitive Ballistic Trackpad', badge: 'Balistický tah', desc: 'Plocha s živým grafem rychlosti: pomalý tah = 0.01x krok, rychlý švih = skok přes stovky.', type: 'velocity_pad' },
+            { id: 8, cat: 'precision', title: '#8 Magnetic Gravity Detent Bar', badge: 'Gravitační důlky', desc: 'Vizuální gravitační důlky na pozicích OEM čoček s ukazatelem magnetické přitažlivosti.', type: 'magnetic_snap' },
+            { id: 9, cat: 'cinema', title: '#9 Fluid Spring-Damper Visual Slider', badge: 'Živá pružina', desc: 'Zobrazuje cíl prstu (ghost bod) a skutečnou optiku propojené vykreslenou pružinou.', type: 'spring_damper' },
+            { id: 10, cat: 'flagship', title: '#10 DJI Gimbal Knurled Wheel', badge: 'Gimbal kolečko', desc: 'Otočné kolečko se svislým i vodorovným tahem, šipkami směru a indikátorem točivého momentu.', type: 'dji_wheel' },
+            { id: 11, cat: 'flagship', title: '#11 Neon Gradient Pro SeekBar', badge: '[-]/[+] & HW/SW', desc: 'Fialovo-tyrkysový slider s tlačítky [−]/[+] (klik i podržení) a vyznačenou hranicí HW vs SW Crop.', type: 'neon_gradient' },
+            { id: 12, cat: 'precision', title: '#12 Segmented OEM Lens Morph Bar', badge: 'Barevná pásma', desc: 'Lišta rozdělená na barevná pásma fyzických čoček aktivního výrobce + zóna SW Deep Crop.', type: 'segmented_morph' },
+            { id: 13, cat: 'cinema', title: '#13 Infinite Inertia Flywheel', badge: 'Setrvačník + Brzda', desc: 'Nekonečný vroubkovaný pás s vysokou hybností a klepnutím pro okamžitou brzdu.', type: 'infinite_jog' },
+            { id: 14, cat: 'tactical', title: '#14 2D Precision Touchpad (X=Zoom, Y=Převod)', badge: 'Převod 1:1–1:25', desc: 'Vodorovně zoomuješ, svisle plynule měníš převodový poměr od 1:1 až po 1:25 mikro-přesnost.', type: 'touchpad_2d' },
+            { id: 15, cat: 'precision', title: '#15 Fisheye Accordion Loupe Bar', badge: 'Lupa stupnice', desc: 'Rysky pod prstem se dynamicky roztahují a zvětšují jako lupa (efekt macOS Docku).', type: 'accordion_fisheye' },
+            { id: 16, cat: 'cinema', title: '#16 Kinetic Pendulum Joystick', badge: 'Kyvadlové servo', desc: 'Pružný středový kyvadlový ovladač s obloukovým měřičem rychlosti a návratem do středu.', type: 'kinetic_pendulum' },
+            { id: 17, cat: 'precision', title: '#17 Cascade 3-Stage Band Slider', badge: '3 Pásma 400x', desc: '3 automaticky synchronizovaná pásma (Optika | Hybrid 10–100x | Deep 100–400x) na plnou šířku.', type: 'cascade_dual' },
+            { id: 18, cat: 'tactical', title: '#18 Haptic 3D Cylindrical Drum', badge: '3D Perspektiva', desc: '3D perspektivní rotující válec s kosinovým zhuštěním rysek a světelným odleskem.', type: 'drum_3d' },
+            { id: 19, cat: 'tactical', title: '#19 Minimalist Glass Gesture Pill', badge: 'Čistý HUD', desc: 'Ultra-kompaktní kapsle: tažením zoomuje, podržením na levém/pravém okraji plynule projíždí.', type: 'floating_pill' },
+            { id: 20, cat: 'flagship', title: '#20 Hybrid AI Pro-Cam All-in-One', badge: 'Kompletní modul', desc: 'Kombinuje OEM tlačítka čoček, středové pravítko a postranní W/T servo pádla.', type: 'hybrid_pro' },
+            { id: 21, cat: 'precision', title: '#21 Astronomy / Telescope Dual Vernier', badge: 'SkyWatcher 400x', desc: 'Dva souběžné mikrometrické bubny (hrubý + jemný 0.05x i při 300x) s noční čitelností.', type: 'astro_vernier' },
+            { id: 22, cat: 'tactical', title: '#22 Vertical Scrub-Away Precision (iOS Gearing)', badge: 'Tah nahoru = jemně', desc: 'Táhni vodorovně pro zoom a bez zvednutí prstu táhni nahoru/dolů pro převod 1x → 1/20x.', type: 'scrub_away' },
+            { id: 23, cat: 'tactical', title: '#23 Tactical HUD Mil-Dot Reticle Bar', badge: 'Studio HUD Styl', desc: 'Taktický mil-dot zaměřovač s varováním při vstupu do SW Cropu a přímými skoky.', type: 'tactical_mildot' },
+            { id: 24, cat: 'precision', title: '#24 Zero-Jitter Step-Ramp Controller', badge: 'Stativ / Dalekohled', desc: 'Přesná tlačítka [-10x][-1x][-0.1x][VAL][+0.1x][+1x][+10x] s klikem i podržením pro rampu.', type: 'step_ramp' }
+        ];
+
+        /*************************************************************************
+         * 5. VYTVOŘENÍ GALERIE A INTERAKCE (MYŠ + DOTYK + KOLEČKO MYŠI)
+         *************************************************************************/
+        const slidersGrid = document.getElementById('slidersGrid');
+        const cardCanvases = new Map();
+
+        function buildGalleryCards(filterCat = 'all') {
+            slidersGrid.innerHTML = '';
+            cardCanvases.clear();
+
+            const filtered = SLIDER_CATALOG.filter(s => filterCat === 'all' || s.cat === filterCat);
+            filtered.forEach(item => {
+                const isSelected = item.id === state.activeSliderId;
+                const card = document.createElement('div');
+                card.id = `slider-card-${item.id}`;
+                card.className = `glass-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 transition-all duration-200 ${
+                    isSelected ? 'active-card-ring border-teal-400/50' : 'hover:border-white/20'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="text-xs sm:text-sm font-bold text-white">${item.title}</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/30">${item.badge}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-snug">${item.desc}</p>
+                    </div>
+                    <div class="w-full h-[78px] rounded-2xl bg-slate-950/90 border border-white/10 relative overflow-hidden flex items-center justify-center">
+                        <canvas data-slider-id="${item.id}" class="w-full h-full block interactive-surface"></canvas>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-500 mono">Kolečko myši = jemný krok</span>
+                        <div class="flex items-center gap-1.5">
+                            <button data-select-id="${item.id}" class="btn-select-slider px-2.5 py-1 rounded-xl text-[11px] font-bold ${
+                                isSelected ? 'bg-teal-400 text-slate-950' : 'bg-white/10 hover:bg-white/15 text-white'
+                            } transition">
+                                ${isSelected ? '✓ Připnuto nahoře' : 'Připnout nahoru'}
+                            </button>
+                            <button data-code-id="${item.id}" class="btn-code-slider px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/30 transition">
+                                Compose
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                slidersGrid.appendChild(card);
+                const canvas = card.querySelector('canvas');
+                cardCanvases.set(item.id, canvas);
+                attachSliderInteraction(canvas, item);
+            });
+
+            document.querySelectorAll('.btn-select-slider').forEach(btn => {
+                btn.addEventListener('click', () => selectActiveSlider(parseInt(btn.getAttribute('data-select-id'), 10)));
+            });
+            document.querySelectorAll('.btn-code-slider').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectActiveSlider(parseInt(btn.getAttribute('data-code-id'), 10));
+                    openStylerModal();
+                });
+            });
+
+            resizeAllCanvases();
+        }
+
+        function selectActiveSlider(id) {
+            state.activeSliderId = id;
+            const item = SLIDER_CATALOG.find(s => s.id === id);
+            if (!item) return;
+            document.getElementById('dockedSliderName').textContent = `Aktivní: ${item.title}`;
+            document.getElementById('modalSelectedSliderSubtitle').textContent = `Aktivní slider: ${item.title}`;
+
+            SLIDER_CATALOG.forEach(s => {
+                const card = document.getElementById(`slider-card-${s.id}`);
+                if (!card) return;
+                const btn = card.querySelector('.btn-select-slider');
+                if (s.id === id) {
+                    card.classList.add('active-card-ring');
+                    if (btn) {
+                        btn.textContent = '✓ Připnuto nahoře';
+                        btn.className = 'btn-select-slider px-2.5 py-1 rounded-xl text-[11px] font-bold bg-teal-400 text-slate-950 transition';
+                    }
+                } else {
+                    card.classList.remove('active-card-ring');
+                    if (btn) {
+                        btn.textContent = 'Připnout nahoru';
+                        btn.className = 'btn-select-slider px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/15 text-white transition';
+                    }
+                }
+            });
+        }
+
+        function applyMagneticDetent(norm) {
+            if (state.snapStrength <= 0.01) return norm;
+            const oemStops = getOem().lenses.map(l => l.zoom);
+            const radius = 0.018 * state.snapStrength;
+            for (const s of oemStops) {
+                if (s < getMinZoom() || s > state.maxZoomLimit) continue;
+                const sn = zoomToNorm(s);
+                const d = Math.abs(norm - sn);
+                if (d < radius) {
+                    const pull = (1 - d / radius) * 0.45 * state.snapStrength;
+                    return norm + (sn - norm) * pull;
+                }
+            }
+            return norm;
+        }
+
+        function attachSliderInteraction(canvas, itemOrProvider) {
+            let isDown = false;
+            let startX = 0, startY = 0, lastX = 0, lastY = 0, lastTime = 0;
+
+            const getItem = () => typeof itemOrProvider === 'function' ? itemOrProvider() : itemOrProvider;
+
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: cx - rect.left, y: cy - rect.top, w: rect.width || 300, h: rect.height || 72 };
+            }
+
+            function onStart(e) {
+                e.preventDefault();
+                const item = getItem();
+                if (item.id !== state.activeSliderId) selectActiveSlider(item.id);
+                isDown = true;
+                state.isDraggingAny = true;
+                state.flingVelocity = 0;
+                state.holdButtonDir = 0;
+                state.holdDuration = 0;
+
+                const pos = getPos(e);
+                startX = lastX = pos.x;
+                startY = lastY = pos.y;
+                lastTime = performance.now();
+
+                handleTapOrPress(item.type, pos, true);
+            }
+
+            function onMove(e) {
+                if (!isDown) return;
+                e.preventDefault();
+                const item = getItem();
+                const pos = getPos(e);
+                const now = performance.now();
+                const dt = Math.max(4, now - lastTime);
+                const dx = pos.x - lastX;
+                const dy = pos.y - lastY;
+                const speed = Math.abs(dx) / dt; // px/ms
+                state.lastFingerSpeed = speed;
+                const boost = 1 + Math.pow(speed, 1.2) * (state.velocityAccel * 1.1);
+                const t = item.type;
+
+                if (t === 's24_ruler' || t === 'leica_ring' || t === 'drum_3d' || t === 'iphone_arc') {
+                    const sens = t === 'iphone_arc' ? 280 : 340;
+                    const delta = (-dx / sens) * boost;
+                    state.targetNorm = applyMagneticDetent(Math.max(0, Math.min(1, state.targetNorm + delta)));
+                    state.flingVelocity = delta * (16.6 / dt);
+                } else if (t === 'infinite_jog') {
+                    const delta = (dx / 380) * boost;
+                    state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + delta));
+                    state.flywheelAngle += dx * 0.08;
+                    state.flingVelocity = delta * (16.6 / dt) * 1.25;
+                } else if (t === 'dji_wheel') {
+                    const mainD = Math.abs(dy) > Math.abs(dx) ? -dy : dx;
+                    const delta = (mainD / 190) * boost;
+                    state.targetNorm = applyMagneticDetent(Math.max(0, Math.min(1, state.targetNorm + delta)));
+                    state.flingVelocity = delta * (16.6 / dt);
+                } else if (t === 'sony_rocker' || t === 'kinetic_pendulum') {
+                    const off = Math.max(-1, Math.min(1, (pos.x - pos.w / 2) / (pos.w * 0.42)));
+                    const dead = Math.abs(off) < 0.08 ? 0 : (off - Math.sign(off) * 0.08) / 0.92;
+                    state.rockerDeflection = off;
+                    state.continuousDriveRate = Math.sign(dead) * Math.pow(Math.abs(dead), 2.2) * 0.95; // norm/sec
+                } else if (t === 'dual_zone') {
+                    if (pos.y < pos.h * 0.5) {
+                        state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + (dx / pos.w) * 0.08));
+                    } else {
+                        const pad = 24;
+                        state.targetNorm = Math.max(0, Math.min(1, (pos.x - pad) / (pos.w - pad * 2)));
+                    }
+                } else if (t === 'velocity_pad') {
+                    const acc = Math.pow(speed * 1.6, 1.55) * state.velocityAccel + 0.08;
+                    const delta = (dx / pos.w) * acc;
+                    state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + delta));
+                    state.flingVelocity = delta * 0.8;
+                } else if (t === 'touchpad_2d') {
+                    const yRatio = Math.max(0, Math.min(1, pos.y / pos.h));
+                    state.gearRatio = 1 + yRatio * 24; // 1:1 nahoře, 1:25 dole
+                    const delta = (dx / (pos.w * 0.85)) / state.gearRatio;
+                    state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + delta));
+                } else if (t === 'scrub_away') {
+                    const distY = Math.abs(pos.y - startY);
+                    if (distY < 16) state.gearRatio = 1;
+                    else if (distY < 32) state.gearRatio = 2;
+                    else if (distY < 50) state.gearRatio = 5;
+                    else state.gearRatio = 20;
+                    const delta = (dx / (pos.w * 0.8)) / state.gearRatio;
+                    state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + delta));
+                } else if (t === 'astro_vernier') {
+                    if (pos.y < pos.h * 0.52) {
+                        state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + (-dx / 320) * boost));
+                    } else {
+                        // Jemný vernier: 0.05x kroky i při 300x
+                        const curZ = normToZoom(state.targetNorm);
+                        const newZ = Math.max(getMinZoom(), Math.min(state.maxZoomLimit, curZ + dx * 0.02));
+                        state.targetNorm = zoomToNorm(newZ);
+                    }
+                } else if (t === 'cascade_dual') {
+                    const bands = getCascadeBands();
+                    if (pos.y >= pos.h * 0.42) {
+                        const [bMin, bMax] = bands[state.coarseBandIndex];
+                        const pad = 22;
+                        const frac = Math.max(0, Math.min(1, (pos.x - pad) / (pos.w - pad * 2)));
+                        state.targetNorm = bMin + (bMax - bMin) * frac;
+                    }
+                } else if (t === 'floating_pill') {
+                    if (pos.x < 42) {
+                        state.continuousDriveRate = -0.35;
+                    } else if (pos.x > pos.w - 42) {
+                        state.continuousDriveRate = 0.35;
+                    } else {
+                        state.continuousDriveRate = 0;
+                        state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + (dx / 260) * boost));
+                    }
+                } else if (t === 'hybrid_pro') {
+                    if (pos.x > 36 && pos.x < pos.w - 36 && pos.y >= pos.h * 0.42) {
+                        state.targetNorm = applyMagneticDetent(Math.max(0, Math.min(1, state.targetNorm + (-dx / 280) * boost)));
+                    }
+                } else if (t !== 'step_ramp') {
+                    handleTapOrPress(t, pos, false, dx, boost);
+                }
+
+                lastX = pos.x;
+                lastY = pos.y;
+                lastTime = now;
+            }
+
+            function onEnd() {
+                if (!isDown) return;
+                isDown = false;
+                state.isDraggingAny = false;
+                state.continuousDriveRate = 0;
+                state.rockerDeflection = 0;
+                state.holdButtonDir = 0;
+                state.holdDuration = 0;
+                state.gearRatio = 1.0;
+            }
+
+            function handleTapOrPress(t, pos, isInitial, dx = 0, boost = 1) {
+                const pad = 24;
+                const frac = Math.max(0, Math.min(1, (pos.x - pad) / (pos.w - pad * 2)));
+
+                if (t === 'neon_gradient') {
+                    if (pos.x < 38) {
+                        if (isInitial) stepZoomByDelta(-0.1);
+                        state.holdButtonDir = -1;
+                        state.holdButtonStep = 0.1;
+                        return;
+                    }
+                    if (pos.x > pos.w - 38) {
+                        if (isInitial) stepZoomByDelta(0.1);
+                        state.holdButtonDir = 1;
+                        state.holdButtonStep = 0.1;
+                        return;
+                    }
+                    const inPad = 44;
+                    state.targetNorm = Math.max(0, Math.min(1, (pos.x - inPad) / (pos.w - inPad * 2)));
+                } else if (t === 'step_ramp') {
+                    // 7 zón: [-10x] [-1x] [-0.1x] [VAL] [+0.1x] [+1x] [+10x]
+                    const idx = Math.min(6, Math.max(0, Math.floor((pos.x / pos.w) * 7)));
+                    const steps = [-10, -1, -0.1, 0, 0.1, 1, 10];
+                    const s = steps[idx];
+                    if (s !== 0) {
+                        if (isInitial) stepZoomByDelta(s);
+                        state.holdButtonDir = Math.sign(s);
+                        state.holdButtonStep = Math.abs(s);
+                    }
+                } else if (t === 'pixel_pill') {
+                    if (isInitial && pos.y < pos.h * 0.45) {
+                        const lenses = getOem().lenses;
+                        const idx = Math.min(lenses.length - 1, Math.floor((pos.x / pos.w) * lenses.length));
+                        state.targetNorm = zoomToNorm(lenses[idx].zoom);
+                        return;
+                    }
+                    if (pos.y >= pos.h * 0.45) state.targetNorm = frac;
+                } else if (t === 'hybrid_pro') {
+                    if (pos.x < 36) { state.continuousDriveRate = -0.45; return; }
+                    if (pos.x > pos.w - 36) { state.continuousDriveRate = 0.45; return; }
+                    if (isInitial && pos.y < pos.h * 0.42) {
+                        const lenses = getOem().lenses;
+                        const innerW = pos.w - 72;
+                        const idx = Math.min(lenses.length - 1, Math.max(0, Math.floor(((pos.x - 36) / innerW) * lenses.length)));
+                        state.targetNorm = zoomToNorm(lenses[idx].zoom);
+                    }
+                } else if (t === 'cascade_dual') {
+                    if (isInitial && pos.y < pos.h * 0.42) {
+                        state.coarseBandIndex = Math.min(2, Math.max(0, Math.floor((pos.x / pos.w) * 3)));
+                    }
+                } else if (t === 'sony_rocker' || t === 'kinetic_pendulum') {
+                    const off = Math.max(-1, Math.min(1, (pos.x - pos.w / 2) / (pos.w * 0.42)));
+                    state.rockerDeflection = off;
+                    state.continuousDriveRate = Math.sign(off) * Math.pow(Math.abs(off), 2.2) * 0.95;
+                } else if (t === 'magnetic_snap' || t === 'spring_damper' || t === 'segmented_morph' || t === 'accordion_fisheye' || t === 'tactical_mildot') {
+                    state.targetNorm = applyMagneticDetent(frac);
+                } else if (t === 'infinite_jog' && isInitial) {
+                    state.flingVelocity = 0; // okamžitá brzda
+                }
+            }
+
+            // Kolečko myši pro jemné ladění na každém slideru
+            canvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                const item = getItem();
+                if (item.id !== state.activeSliderId) selectActiveSlider(item.id);
+                const dir = e.deltaY < 0 ? 1 : -1;
+                state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + dir * 0.015));
+            }, { passive: false });
+
+            canvas.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+
+            canvas.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        function stepZoomByDelta(deltaZ) {
+            const cur = normToZoom(state.targetNorm);
+            const next = Math.max(getMinZoom(), Math.min(state.maxZoomLimit, cur + deltaZ));
+            state.targetNorm = zoomToNorm(next);
+        }
+
+        function getCascadeBands() {
+            const b1 = zoomToNorm(Math.min(10, state.maxZoomLimit));
+            const b2 = zoomToNorm(Math.min(100, state.maxZoomLimit));
+            return [[0, b1], [b1, b2], [b2, 1]];
+        }
+
+        const dockedSliderCanvas = document.getElementById('dockedSliderCanvas');
+        attachSliderInteraction(dockedSliderCanvas, () => SLIDER_CATALOG.find(s => s.id === state.activeSliderId) || SLIDER_CATALOG[0]);
+
+        /*************************************************************************
+         * 6. HLEDÁČEK KAMERY (0.5x – 400x) S MIKRODETAILEM HODIN NA 400x + PIP
+         *************************************************************************/
+        const vfCanvas = document.getElementById('viewfinderCanvas');
+        const vfCtx = vfCanvas.getContext('2d');
+        const pipCanvas = document.getElementById('pipCanvas');
+        const pipCtx = pipCanvas.getContext('2d');
+
+        function drawCameraScene(ctx, w, h, zoomFactor, isPip = false, nowSec = 0) {
+            ctx.save();
+            // Obloha
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+            skyGrad.addColorStop(0, '#0f294d');
+            skyGrad.addColorStop(1, '#5ca4db');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            const focalX = w * 0.56;
+            const focalY = h * 0.48;
+            const relScale = zoomFactor / 0.5;
+
+            ctx.translate(w / 2, h / 2);
+            ctx.scale(relScale, relScale);
+            ctx.translate(-focalX, -focalY);
+
+            // Hory v pozadí
+            ctx.fillStyle = '#2d4035';
+            ctx.beginPath();
+            ctx.moveTo(-w, h * 0.45);
+            ctx.quadraticCurveTo(w * 0.25, h * 0.22, w * 0.72, h * 0.38);
+            ctx.lineTo(w * 1.8, h * 0.34);
+            ctx.lineTo(w * 1.8, h * 1.5);
+            ctx.lineTo(-w, h * 1.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Městečko na kopci
+            const townX = focalX - 36;
+            const townY = focalY - 20;
+            const pal = ['#d97757', '#e8b86d', '#c95b5b', '#e2d4b7', '#d48c46', '#b85d43'];
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 7; c++) {
+                    const hx = townX + c * 11.5 + (r % 2) * 4.5;
+                    const hy = townY + r * 8.5;
+                    ctx.fillStyle = pal[(r * 7 + c) % pal.length];
+                    ctx.fillRect(hx, hy, 9, 6);
+                    ctx.fillStyle = r % 2 === 0 ? '#7c2d12' : '#475569';
+                    ctx.beginPath();
+                    ctx.moveTo(hx - 0.6, hy);
+                    ctx.lineTo(hx + 4.5, hy - 3);
+                    ctx.lineTo(hx + 9.6, hy);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // ULTRA-DETAIL (100x – 400x): Žlutá vila s věžními hodinami + ciferník s ručičkami + taktický terč
+            const vx = focalX - 1.8;
+            const vy = focalY - 1.4;
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(vx, vy, 3.6, 2.8);
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath();
+            ctx.moveTo(vx - 0.3, vy);
+            ctx.lineTo(vx + 1.8, vy - 1.4);
+            ctx.lineTo(vx + 3.9, vy);
+            ctx.closePath();
+            ctx.fill();
+
+            // Věž s hodinami uprostřed vily (čitelné na 100x–400x)
+            const clockCx = focalX;
+            const clockCy = focalY - 0.25;
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(clockCx, clockCy, 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.05;
+            ctx.stroke();
+
+            // Hodinové rysky a živé ručičky
+            for (let m = 0; m < 12; m++) {
+                const a = (m / 12) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(clockCx + Math.cos(a) * 0.42, clockCy + Math.sin(a) * 0.42);
+                ctx.lineTo(clockCx + Math.cos(a) * 0.50, clockCy + Math.sin(a) * 0.50);
+                ctx.stroke();
+            }
+            const secA = (nowSec % 60) / 60 * Math.PI * 2 - Math.PI / 2;
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 0.03;
+            ctx.beginPath();
+            ctx.moveTo(clockCx, clockCy);
+            ctx.lineTo(clockCx + Math.cos(secA) * 0.42, clockCy + Math.sin(secA) * 0.42);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 0.055;
+            ctx.beginPath();
+            ctx.moveTo(clockCx, clockCy);
+            ctx.lineTo(clockCx + Math.cos(-0.8) * 0.28, clockCy + Math.sin(-0.8) * 0.28);
+            ctx.stroke();
+
+            // Mikro-popisek pro ověření 200x vs 400x
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 0.16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('TARGET 400X', clockCx, vy + 2.45);
+
+            // Panelák vlevo
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(focalX - 115, focalY - 95, 80, 215);
+            ctx.fillStyle = '#334155';
+            for (let py = 0; py < 8; py++) {
+                for (let px = 0; px < 4; px++) {
+                    ctx.fillRect(focalX - 107 + px * 17, focalY - 82 + py * 22, 8.5, 12);
+                }
+            }
+
+            // Podzimní bříza vpravo
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(focalX + 52, focalY + 105);
+            ctx.lineTo(focalX + 40, focalY - 50);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.72)';
+            for (let i = 0; i < 15; i++) {
+                ctx.beginPath();
+                ctx.arc(focalX + 24 + (i % 5) * 11, focalY - 35 + Math.floor(i / 5) * 16, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // Taktický zaměřovací kříž v hledáčku
+            if (!isPip) {
+                ctx.strokeStyle = 'rgba(0, 255, 204, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(w / 2, h / 2, 14, 0, Math.PI * 2);
+                ctx.moveTo(w / 2 - 22, h / 2); ctx.lineTo(w / 2 - 8, h / 2);
+                ctx.moveTo(w / 2 + 8, h / 2); ctx.lineTo(w / 2 + 22, h / 2);
+                ctx.moveTo(w / 2, h / 2 - 22); ctx.lineTo(w / 2, h / 2 - 8);
+                ctx.moveTo(w / 2, h / 2 + 8); ctx.lineTo(w / 2, h / 2 + 22);
+                ctx.stroke();
+            }
+        }
+
+        function drawPipTracker(zoomFactor, nowSec) {
+            const dpr = window.devicePixelRatio || 1;
+            const w = pipCanvas.width / dpr;
+            const h = pipCanvas.height / dpr;
+            pipCtx.save();
+            pipCtx.scale(dpr, dpr);
+            drawCameraScene(pipCtx, w, h, 0.5, true, nowSec);
+
+            const boxRatio = Math.max(0.06, Math.min(1, 0.5 / zoomFactor));
+            const bw = w * boxRatio;
+            const bh = h * boxRatio;
+            const isSwCrop = zoomFactor > getOem().hwMax;
+
+            pipCtx.strokeStyle = isSwCrop ? '#f43f5e' : state.accentColor;
+            pipCtx.lineWidth = 1.8;
+            pipCtx.strokeRect((w - bw) / 2, (h - bh) / 2, bw, bh);
+            pipCtx.restore();
+
+            const badge = document.getElementById('pipModeBadge');
+            if (isSwCrop) {
+                badge.textContent = 'SW CROP';
+                badge.className = 'absolute bottom-0.5 right-1 text-[8px] font-extrabold mono px-1 rounded bg-rose-500 text-white';
+            } else {
+                badge.textContent = 'HW OPTIC';
+                badge.className = 'absolute bottom-0.5 right-1 text-[8px] font-extrabold mono px-1 rounded bg-emerald-400 text-slate-950';
+            }
+        }
+
+        /*************************************************************************
+         * 7. UNIKÁTNÍ VYKRESLOVÁNÍ VŠECH 24 SLIDERŮ (HiDPI Canvas)
+         *************************************************************************/
+        function renderSliderCanvas(canvas, item, currentZoom, targetZoom) {
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+            if (w <= 0 || h <= 0) return;
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+
+            const norm = state.actualNorm;
+            const targetN = state.targetNorm;
+            const accent = state.accentColor;
+            const sec = state.secondaryColor;
+            const t = item.type;
+            const oem = getOem();
+            const stops = getActiveStops();
+            const padX = 10;
+            const pillY = 16;
+            const pillH = h - 26;
+            const radius = Math.min(state.cornerRadius, pillH / 2);
+
+            ctx.textAlign = 'center';
+
+            if (t === 's24_ruler' || t === 'leica_ring' || t === 'drum_3d') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(t === 'leica_ring' ? `${formatZoom(currentZoom)} • ${Math.round(currentZoom * 24)}mm` : formatZoom(currentZoom), w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+
+                const totalTicks = (stops.length - 1) * 10;
+                const curTick = norm * totalTicks;
+                const spacing = t === 'leica_ring' ? 6.5 : 8.5;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(padX, pillY, w - padX * 2, pillH, radius);
+                ctx.clip();
+
+                if (t === 'leica_ring') {
+                    const metal = ctx.createLinearGradient(padX, pillY, w - padX, pillY);
+                    metal.addColorStop(0, 'rgba(255,255,255,0.02)');
+                    metal.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+                    metal.addColorStop(1, 'rgba(255,255,255,0.02)');
+                    ctx.fillStyle = metal;
+                    ctx.fillRect(padX, pillY, w - padX * 2, pillH);
+                }
+
+                for (let i = 0; i <= totalTicks; i++) {
+                    let x = w / 2 + (i - curTick) * spacing;
+                    if (t === 'drum_3d') {
+                        const rel = (x - w / 2) / (w * 0.48);
+                        if (Math.abs(rel) > 1) continue;
+                        x = w / 2 + Math.sin(rel * (Math.PI / 2)) * (w * 0.44);
+                    }
+                    if (x < padX || x > w - padX) continue;
+                    const dist = Math.abs(x - w / 2) / (w * 0.45);
+                    const alpha = Math.max(0.12, 1 - dist * 0.8);
+                    const isMajor = i % 10 === 0;
+
+                    ctx.strokeStyle = isMajor ? `rgba(255,255,255,${alpha})` : `rgba(148,163,184,${alpha * 0.6})`;
+                    ctx.lineWidth = isMajor ? state.tickWidth : state.tickWidth * 0.6;
+                    const th = isMajor ? pillH * 0.52 : pillH * 0.28;
+                    const cy = pillY + pillH / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x, cy - th / 2);
+                    ctx.lineTo(x, cy + th / 2);
+                    ctx.stroke();
+
+                    if (isMajor && t !== 'leica_ring') {
+                        const val = stops[i / 10];
+                        ctx.fillStyle = `rgba(241,245,249,${alpha})`;
+                        ctx.font = '600 8.5px Inter, sans-serif';
+                        ctx.fillText(val < 1 ? val : Math.round(val) + 'x', x, h - 1.5);
+                    }
+                }
+                ctx.restore();
+
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(w / 2, pillY + 2);
+                ctx.lineTo(w / 2, pillY + pillH - 2);
+                ctx.stroke();
+            } else if (t === 'iphone_arc') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(formatZoom(currentZoom), w / 2, 12);
+
+                const R = w * 0.9;
+                const cx = w / 2, cy = h + R - 26;
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 24;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, -Math.PI * 0.67, -Math.PI * 0.33);
+                ctx.stroke();
+
+                const totalTicks = (stops.length - 1) * 8;
+                const curTick = norm * totalTicks;
+                for (let i = 0; i <= totalTicks; i++) {
+                    const ang = -Math.PI / 2 + (i - curTick) * 0.013;
+                    if (ang < -Math.PI * 0.66 || ang > -Math.PI * 0.34) continue;
+                    const isMajor = i % 8 === 0;
+                    const r1 = R - (isMajor ? 9 : 5), r2 = R + (isMajor ? 9 : 5);
+                    ctx.strokeStyle = isMajor ? '#fff' : 'rgba(255,255,255,0.4)';
+                    ctx.lineWidth = isMajor ? 1.8 : 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+                    ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = accent;
+                ctx.beginPath();
+                ctx.moveTo(cx, h - 38); ctx.lineTo(cx - 5, h - 46); ctx.lineTo(cx + 5, h - 46);
+                ctx.closePath(); ctx.fill();
+            } else if (t === 'sony_rocker' || t === 'kinetic_pendulum') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(formatZoom(currentZoom), w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+                const cy = pillY + pillH / 2;
+
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.font = '700 10px Inter, sans-serif';
+                ctx.fillText('W (−)', padX + 28, cy + 3);
+                ctx.fillText('T (+)', w - padX - 28, cy + 3);
+
+                // Mrtvá zóna
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                ctx.fillRect(w / 2 - 12, pillY + 4, 24, pillH - 8);
+
+                const defl = item.id === state.activeSliderId ? state.rockerDeflection : 0;
+                const kx = w / 2 + defl * (w * 0.36);
+
+                if (t === 'kinetic_pendulum') {
+                    ctx.strokeStyle = accent;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(w / 2, pillY + 4);
+                    ctx.lineTo(kx, cy);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = accent + '44';
+                    ctx.fillRect(Math.min(w / 2, kx), cy - 5, Math.abs(kx - w / 2), 10);
+                }
+
+                ctx.fillStyle = accent;
+                ctx.beginPath();
+                ctx.arc(kx, cy, 10, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (t === 'pixel_pill') {
+                const lenses = oem.lenses;
+                const bw = (w - padX * 2) / lenses.length;
+                lenses.forEach((l, i) => {
+                    const bx = padX + i * bw;
+                    const near = Math.abs(norm - zoomToNorm(l.zoom)) < 0.04;
+                    ctx.fillStyle = near ? accent : 'rgba(255,255,255,0.08)';
+                    ctx.beginPath(); ctx.roundRect(bx + 2, 4, bw - 4, 20, 8); ctx.fill();
+                    ctx.fillStyle = near ? '#070a0f' : '#e2e8f0';
+                    ctx.font = '700 10px Inter, sans-serif';
+                    ctx.fillText(l.short, bx + bw / 2, 17);
+                });
+                drawPill(ctx, padX, 28, w - padX * 2, h - 32, 14);
+                const tl = padX + 14, tw = w - (padX + 14) * 2, cy = 28 + (h - 32) / 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(tl, cy); ctx.lineTo(tl + tw, cy); ctx.stroke();
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + norm * tw, cy, 8, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'dual_zone') {
+                drawPill(ctx, padX, 6, w - padX * 2, h - 12, 16);
+                const midY = h / 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.beginPath(); ctx.moveTo(padX + 8, midY); ctx.lineTo(w - padX - 8, midY); ctx.stroke();
+                ctx.fillStyle = accent;
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`MIKRO VERNIER (±10%) • ${formatZoom(currentZoom)}`, w / 2, midY - 10);
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.fillText(`HRUBÝ ROZSAH (${getMinZoom()}x — ${state.maxZoomLimit}x)`, w / 2, midY + 13);
+                const tl = padX + 18, tw = w - (padX + 18) * 2;
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + norm * tw, midY + 19, 6.5, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'velocity_pad') {
+                drawPill(ctx, padX, 8, w - padX * 2, h - 16, 16);
+                const spd = Math.min(1, state.lastFingerSpeed / 2.2);
+                const barW = (w - padX * 2 - 24) * spd;
+                ctx.fillStyle = sec + '55';
+                ctx.fillRect(padX + 12, h - 22, barW, 8);
+                ctx.fillStyle = accent;
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText(`${formatZoom(currentZoom)}`, w / 2, h / 2 - 4);
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.font = '600 9px Inter, sans-serif';
+                ctx.fillText(`Táhni pomalu (0.01x) nebo švihni (100x+) • Rychlost: ${(state.lastFingerSpeed * 100).toFixed(0)}`, w / 2, h / 2 + 10);
+            } else if (t === 'magnetic_snap') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(formatZoom(currentZoom), w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+                const tl = padX + 18, tw = w - (padX + 18) * 2, cy = pillY + pillH / 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(tl, cy); ctx.lineTo(tl + tw, cy); ctx.stroke();
+
+                oem.lenses.forEach(l => {
+                    if (l.zoom < getMinZoom()) return;
+                    const sx = tl + zoomToNorm(l.zoom) * tw;
+                    ctx.strokeStyle = accent + '88';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.arc(sx, cy, 7, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '600 8px Inter, sans-serif';
+                    ctx.fillText(l.short, sx, h - 1.5);
+                });
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + norm * tw, cy, 8.5, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'spring_damper') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(`Optika: ${formatZoom(currentZoom)} | Cíl: ${formatZoom(targetZoom)}`, w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+                const tl = padX + 18, tw = w - (padX + 18) * 2, cy = pillY + pillH / 2;
+                const xAct = tl + norm * tw;
+                const xTgt = tl + targetN * tw;
+
+                // Vykreslení klikaté pružiny mezi optikou a cílem
+                if (Math.abs(xTgt - xAct) > 3) {
+                    ctx.strokeStyle = sec;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(xAct, cy);
+                    const coils = 8;
+                    for (let c = 1; c < coils; c++) {
+                        const cx = xAct + ((xTgt - xAct) * c) / coils;
+                        const cyOff = (c % 2 === 0 ? -6 : 6);
+                        ctx.lineTo(cx, cy + cyOff);
+                    }
+                    ctx.lineTo(xTgt, cy);
+                    ctx.stroke();
+                }
+                // Ghost cíl
+                ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(xTgt, cy, 8, 0, Math.PI * 2); ctx.stroke();
+                // Skutečná optika
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(xAct, cy, 9, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'dji_wheel') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(`GIMBAL • ${formatZoom(currentZoom)}`, w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, 10);
+                const cy = pillY + pillH / 2;
+                // Šipky směru
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText('▲ / ◀', padX + 26, cy + 4);
+                ctx.fillText('▶ / ▼', w - padX - 26, cy + 4);
+                // Vroubkovaný středový buben
+                const drumL = padX + 54, drumW = w - (padX + 54) * 2;
+                const offset = (norm * 240) % 10;
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 2;
+                for (let x = drumL + offset; x < drumL + drumW; x += 10) {
+                    ctx.beginPath(); ctx.moveTo(x, pillY + 6); ctx.lineTo(x, pillY + pillH - 6); ctx.stroke();
+                }
+            } else if (t === 'neon_gradient') {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#fff';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Zoom: ${formatZoom(currentZoom)}`, padX + 4, 12);
+                const cy = pillY + pillH / 2 - 2;
+
+                // Tlačítka [-] a [+]
+                [22, w - 22].forEach((bx, idx) => {
+                    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+                    ctx.beginPath(); ctx.arc(bx, cy, 13, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = '700 14px Inter, sans-serif';
+                    ctx.fillText(idx === 0 ? '−' : '+', bx, cy + 5);
+                });
+
+                const tl = 44, tw = w - 88;
+                const grad = ctx.createLinearGradient(tl, 0, tl + tw, 0);
+                grad.addColorStop(0, sec);
+                grad.addColorStop(1, accent);
+                ctx.fillStyle = grad;
+                ctx.beginPath(); ctx.roundRect(tl, cy - 5, tw, 10, 5); ctx.fill();
+
+                // Hranice HW vs SW Crop
+                if (oem.hwMax < state.maxZoomLimit) {
+                    const hwX = tl + zoomToNorm(oem.hwMax) * tw;
+                    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(hwX, cy - 10); ctx.lineTo(hwX, cy + 10); ctx.stroke();
+                }
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + norm * tw, cy, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+            } else if (t === 'segmented_morph') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(formatZoom(currentZoom), w / 2, 12);
+                const tl = padX, tw = w - padX * 2, cy = pillY + pillH / 2;
+                const segStops = oem.lenses.map(l => ({ z: l.zoom, col: l.color, lbl: l.short }))
+                    .filter(s => s.z >= getMinZoom());
+                if (oem.hwMax < state.maxZoomLimit) segStops.push({ z: oem.hwMax, col: '#f43f5e', lbl: 'SW' });
+
+                for (let i = 0; i < segStops.length; i++) {
+                    const x0 = tl + zoomToNorm(segStops[i].z) * tw;
+                    const x1 = i < segStops.length - 1 ? tl + zoomToNorm(segStops[i + 1].z) * tw : tl + tw;
+                    ctx.fillStyle = segStops[i].col + '44';
+                    ctx.fillRect(x0 + 1, pillY + 4, Math.max(2, x1 - x0 - 2), pillH - 8);
+                    ctx.fillStyle = '#fff'; ctx.font = '700 8.5px Inter, sans-serif';
+                    if (x1 - x0 > 20) ctx.fillText(segStops[i].lbl, (x0 + x1) / 2, cy + 3);
+                }
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(tl + norm * tw - 2, pillY, 4, pillH);
+            } else if (t === 'infinite_jog') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(`FLYWHEEL • ${formatZoom(currentZoom)} (Klepni = Brzda)`, w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+                const shift = (state.flywheelAngle * 14) % 14;
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(padX, pillY, w - padX * 2, pillH, radius); ctx.clip();
+                ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+                for (let x = padX - 14 + shift; x < w - padX + 14; x += 14) {
+                    ctx.beginPath(); ctx.moveTo(x, pillY + 6); ctx.lineTo(x, pillY + pillH - 6); ctx.stroke();
+                }
+                ctx.restore();
+            } else if (t === 'touchpad_2d') {
+                drawPill(ctx, padX, 6, w - padX * 2, h - 12, 14);
+                const px = padX + 14 + norm * (w - (padX + 14) * 2);
+                const py = 12 + ((state.gearRatio - 1) / 24) * (h - 24);
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.beginPath(); ctx.moveTo(px, 6); ctx.lineTo(px, h - 6); ctx.moveTo(padX, py); ctx.lineTo(w - padX, py); ctx.stroke();
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#e2e8f0'; ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`X: ${formatZoom(currentZoom)} | Převod Y: 1:${state.gearRatio.toFixed(1)}`, w / 2, h / 2 + 3);
+            } else if (t === 'accordion_fisheye') {
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = accent;
+                ctx.fillText(formatZoom(currentZoom), w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, radius);
+                const tl = padX + 16, tw = w - (padX + 16) * 2, cy = pillY + pillH / 2;
+                const focusX = tl + targetN * tw;
+                for (let i = 0; i <= 40; i++) {
+                    let bx = tl + (i / 40) * tw;
+                    const dist = (bx - focusX) / 55;
+                    if (Math.abs(dist) < 1) bx += Math.sin(dist * Math.PI) * 12;
+                    const mag = Math.max(0, 1 - Math.abs(dist));
+                    const th = 7 + mag * 18;
+                    ctx.strokeStyle = mag > 0.5 ? accent : 'rgba(255,255,255,0.35)';
+                    ctx.lineWidth = 1.2 + mag * 1.5;
+                    ctx.beginPath(); ctx.moveTo(bx, cy - th / 2); ctx.lineTo(bx, cy + th / 2); ctx.stroke();
+                }
+            } else if (t === 'cascade_dual') {
+                const labels = ['Optické (–10x)', 'Hybrid (10–100x)', 'Deep (100–400x)'];
+                const bw = (w - padX * 2) / 3;
+                labels.forEach((lbl, i) => {
+                    const bx = padX + i * bw;
+                    const act = state.coarseBandIndex === i;
+                    ctx.fillStyle = act ? accent : 'rgba(255,255,255,0.08)';
+                    ctx.beginPath(); ctx.roundRect(bx + 2, 4, bw - 4, 20, 8); ctx.fill();
+                    ctx.fillStyle = act ? '#070a0f' : '#cbd5e1';
+                    ctx.font = '700 9px Inter, sans-serif';
+                    ctx.fillText(lbl, bx + bw / 2, 17);
+                });
+                drawPill(ctx, padX, 28, w - padX * 2, h - 32, 14);
+                const bands = getCascadeBands();
+                const [bMin, bMax] = bands[state.coarseBandIndex];
+                const localF = Math.max(0, Math.min(1, (norm - bMin) / Math.max(0.001, bMax - bMin)));
+                const tl = padX + 16, tw = w - (padX + 16) * 2, cy = 28 + (h - 32) / 2;
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + localF * tw, cy, 8, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'floating_pill') {
+                const pw = Math.min(w - 24, 240);
+                const px = (w - pw) / 2;
+                drawPill(ctx, px, 14, pw, h - 28, 24);
+                ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '700 12px Inter, sans-serif';
+                ctx.fillText('◀', px + 18, h / 2 + 4);
+                ctx.fillText('▶', px + pw - 18, h / 2 + 4);
+                ctx.fillStyle = accent; ctx.font = '800 14px "JetBrains Mono", monospace';
+                ctx.fillText(formatZoom(currentZoom), w / 2, h / 2 + 5);
+            } else if (t === 'hybrid_pro') {
+                // Levé a pravé W/T pádlo + horní čočky + spodní pravítko
+                drawPill(ctx, 4, 6, 30, h - 12, 10);
+                drawPill(ctx, w - 34, 6, 30, h - 12, 10);
+                ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText('W', 19, h / 2 + 4); ctx.fillText('T', w - 19, h / 2 + 4);
+
+                const inL = 38, inW = w - 76;
+                const lenses = oem.lenses;
+                const bw = inW / lenses.length;
+                lenses.forEach((l, i) => {
+                    const bx = inL + i * bw;
+                    const near = Math.abs(norm - zoomToNorm(l.zoom)) < 0.04;
+                    ctx.fillStyle = near ? accent : 'rgba(255,255,255,0.08)';
+                    ctx.beginPath(); ctx.roundRect(bx + 2, 6, bw - 4, 18, 6); ctx.fill();
+                    ctx.fillStyle = near ? '#070a0f' : '#e2e8f0'; ctx.font = '700 9px Inter, sans-serif';
+                    ctx.fillText(l.short, bx + bw / 2, 18);
+                });
+                drawPill(ctx, inL, 28, inW, h - 34, 10);
+                const cx = inL + norm * inW;
+                ctx.fillStyle = accent;
+                ctx.fillRect(cx - 2, 30, 4, h - 38);
+            } else if (t === 'astro_vernier') {
+                // Astronomický duální buben (noční čitelnost)
+                drawPill(ctx, padX, 4, w - padX * 2, h - 8, 12);
+                const mid = h / 2;
+                ctx.strokeStyle = 'rgba(255, 59, 48, 0.35)';
+                ctx.beginPath(); ctx.moveTo(padX + 6, mid); ctx.lineTo(w - padX - 6, mid); ctx.stroke();
+                ctx.fillStyle = '#ff6b6b'; ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(`ASTRO COARSE: ${formatZoom(currentZoom)}`, w / 2, mid - 8);
+                ctx.fillStyle = accent;
+                ctx.fillText(`FINE VERNIER (0.05x) • ${(currentZoom * 24).toFixed(0)}mm`, w / 2, mid + 16);
+            } else if (t === 'scrub_away') {
+                drawPill(ctx, padX, 8, w - padX * 2, h - 16, 14);
+                const tl = padX + 16, tw = w - (padX + 16) * 2, cy = h / 2 + 8;
+                ctx.fillStyle = accent; ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(`${formatZoom(currentZoom)} • Převod: 1/${state.gearRatio}x (Táhni ↑/↓)`, w / 2, 22);
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(tl, cy); ctx.lineTo(tl + tw, cy); ctx.stroke();
+                ctx.fillStyle = accent;
+                ctx.beginPath(); ctx.arc(tl + norm * tw, cy, 8, 0, Math.PI * 2); ctx.fill();
+            } else if (t === 'tactical_mildot') {
+                const isSw = currentZoom > oem.hwMax;
+                ctx.fillStyle = isSw ? '#f43f5e' : accent;
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(isSw ? `⚠ SW DEEP CROP ${formatZoom(currentZoom)}` : `MIL-DOT OPTIC ${formatZoom(currentZoom)}`, w / 2, 12);
+                drawPill(ctx, padX, pillY, w - padX * 2, pillH, 6);
+                const tl = padX + 14, tw = w - (padX + 14) * 2, cy = pillY + pillH / 2;
+                ctx.strokeStyle = isSw ? 'rgba(244,63,94,0.4)' : 'rgba(0,255,204,0.35)';
+                ctx.beginPath(); ctx.moveTo(tl, cy); ctx.lineTo(tl + tw, cy); ctx.stroke();
+                for (let i = 0; i <= 20; i++) {
+                    const x = tl + (i / 20) * tw;
+                    ctx.fillStyle = i % 5 === 0 ? accent : 'rgba(255,255,255,0.3)';
+                    ctx.beginPath(); ctx.arc(x, cy, i % 5 === 0 ? 3 : 1.5, 0, Math.PI * 2); ctx.fill();
+                }
+                const ax = tl + norm * tw;
+                ctx.strokeStyle = isSw ? '#f43f5e' : accent; ctx.lineWidth = 2;
+                ctx.strokeRect(ax - 7, cy - 10, 14, 20);
+            } else if (t === 'step_ramp') {
+                const labels = ['-10x', '-1x', '-0.1', formatZoom(currentZoom), '+0.1', '+1x', '+10x'];
+                const bw = (w - padX * 2) / 7;
+                labels.forEach((lbl, i) => {
+                    const bx = padX + i * bw;
+                    const isCenter = i === 3;
+                    ctx.fillStyle = isCenter ? accent + '22' : 'rgba(255,255,255,0.08)';
+                    ctx.beginPath(); ctx.roundRect(bx + 2, 12, bw - 4, h - 24, 10); ctx.fill();
+                    if (isCenter) {
+                        ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.stroke();
+                    }
+                    ctx.fillStyle = isCenter ? accent : '#f1f5f9';
+                    ctx.font = isCenter ? '800 11px "JetBrains Mono", monospace' : '700 10px "JetBrains Mono", monospace';
+                    ctx.fillText(lbl, bx + bw / 2, h / 2 + 4);
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function drawPill(ctx, x, y, w, h, r) {
+            ctx.fillStyle = `rgba(12, 17, 25, ${state.bgAlpha})`;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+
+        /*************************************************************************
+         * 8. HLAVNÍ DT-NEZÁVISLÁ SMYČKA FYZIKY, HYSTERÉZE ČOČEK & HAL THROTTLING
+         *************************************************************************/
+        let lastFrameTime = performance.now();
+        let prevActualZoom = 1.0;
+        let fpsFrames = 0, fpsTimer = performance.now();
+
+        function animateLoop(now) {
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+            lastFrameTime = now;
+
+            // Měření UI FPS a HAL Hz každou 0.5s
+            fpsFrames++;
+            if (now - fpsTimer >= 500) {
+                state.measuredUiFps = Math.round(fpsFrames * 2);
+                state.measuredHalHz = Math.round(state.halCallCount * 2);
+                fpsFrames = 0;
+                state.halCallCount = 0;
+                fpsTimer = now;
+                document.getElementById('hudUiFps').textContent = state.measuredUiFps;
+                document.getElementById('hudHalHz').textContent = state.measuredHalHz;
+            }
+
+            // 1. Kontinuální pohon (kolébky / podržení tlačítek)
+            if (Math.abs(state.continuousDriveRate) > 0.0001) {
+                state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + state.continuousDriveRate * dt));
+            }
+            if (state.holdButtonDir !== 0) {
+                state.holdDuration += dt;
+                if (state.holdDuration > 0.25) {
+                    const ramp = 1 + (state.holdDuration - 0.25) * 3.0;
+                    stepZoomByDelta(state.holdButtonDir * state.holdButtonStep * ramp * dt * 8);
+                }
+            }
+
+            // 2. Setrvačnost (Fling) dt-nezávisle
+            if (!state.isDraggingAny && Math.abs(state.flingVelocity) > 0.00005) {
+                state.targetNorm = Math.max(0, Math.min(1, state.targetNorm + state.flingVelocity * (dt * 60)));
+                state.flywheelAngle += state.flingVelocity * 180 * dt;
+                state.flingVelocity *= Math.pow(state.inertiaDecay, dt * 60);
+                if (state.targetNorm <= 0 || state.targetNorm >= 1) state.flingVelocity = 0;
+            }
+
+            // 3. Fyzikální integrátor (Spring-Damper / Exp LERP / Raw)
+            if (state.physicsMode === 'raw') {
+                state.actualNorm = state.targetNorm;
+                state.springVelocity = 0;
+            } else if (state.physicsMode === 'lerp') {
+                const rate = 2 + state.stiffness * 22; // 1/s
+                state.actualNorm += (state.targetNorm - state.actualNorm) * (1 - Math.exp(-rate * dt));
+            } else {
+                // Kriticky tlumená pružina (Spring-Damper)
+                const omega = 4 + state.stiffness * 24;
+                const zeta = 0.85 + (1 - state.stiffness) * 0.25;
+                const force = (state.targetNorm - state.actualNorm) * omega * omega;
+                const damp = -2 * zeta * omega * state.springVelocity;
+                state.springVelocity += (force + damp) * dt;
+                state.actualNorm = Math.max(0, Math.min(1, state.actualNorm + state.springVelocity * dt));
+            }
+
+            const actualZoom = normToZoom(state.actualNorm);
+            const targetZoom = normToZoom(state.targetNorm);
+            const zoomSpeed = Math.abs(actualZoom - prevActualZoom) / dt;
+            prevActualZoom = actualZoom;
+
+            // 4. Camera2 HAL Throttling simulátor (max 45Hz + změna > 0.002x)
+            if (now - state.lastHalEmitTime >= 22 && Math.abs(actualZoom - state.lastHalZoom) > 0.002) {
+                state.lastHalEmitTime = now;
+                state.lastHalZoom = actualZoom;
+                state.halCallCount++;
+            }
+
+            // 5. Detekce přepnutí čočky s hysterézí proti kmitání
+            const oem = getOem();
+            let newLensIdx = state.activeLensIndex;
+            if (state.lockedLensId !== 'auto') {
+                newLensIdx = oem.lenses.findIndex(l => l.id === state.lockedLensId);
+            } else {
+                let rawIdx = 0;
+                for (let i = 0; i < oem.lenses.length; i++) {
+                    if (actualZoom >= oem.lenses[i].zoom - 0.01) rawIdx = i;
+                }
+                // Hysteréze: při přechodu dolů vyžaduj pokles o hysteresisPct pod práh čočky
+                const hystFlag = document.getElementById('hudHysteresisFlag');
+                if (rawIdx < state.activeLensIndex) {
+                    const threshold = oem.lenses[state.activeLensIndex].zoom * (1 - state.hysteresisPct);
+                    if (actualZoom < threshold) {
+                        newLensIdx = rawIdx;
+                        hystFlag.classList.add('hidden');
+                    } else {
+                        hystFlag.classList.remove('hidden');
+                    }
+                } else {
+                    newLensIdx = rawIdx;
+                    hystFlag.classList.add('hidden');
+                }
+            }
+
+            if (newLensIdx !== state.activeLensIndex && newLensIdx >= 0) {
+                state.activeLensIndex = newLensIdx;
+                playHapticTick();
+                if (state.lensMorph) {
+                    const ov = document.getElementById('lensCrossfadeOverlay');
+                    ov.style.backgroundColor = 'rgba(255,255,255,0.13)';
+                    setTimeout(() => ov.style.backgroundColor = 'rgba(255,255,255,0)', 130);
+                }
+            }
+
+            // 6. Aktualizace HUD telemetrie (HW Zoom × SW Crop Factor)
+            const hwZoom = Math.min(actualZoom, oem.hwMax);
+            const swCrop = actualZoom > oem.hwMax ? actualZoom / oem.hwMax : 1.0;
+
+            document.getElementById('hudActualZoom').textContent = formatZoom(actualZoom);
+            document.getElementById('hudTargetZoomBadge').textContent = `Cíl: ${formatZoom(targetZoom)}`;
+            document.getElementById('hudFocalLength').textContent = Math.round(actualZoom * 24);
+            document.getElementById('hudHwZoom').textContent = `HW: ${formatZoom(hwZoom)}`;
+
+            const swEl = document.getElementById('hudSwCrop');
+            swEl.textContent = `SW Crop: ${swCrop.toFixed(2)}x`;
+            swEl.className = swCrop > 1.01
+                ? 'px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-300 font-bold'
+                : 'px-1.5 py-0.5 rounded bg-slate-700/70 text-slate-300 font-bold';
+
+            const activeLensObj = oem.lenses[Math.max(0, state.activeLensIndex)] || oem.lenses[0];
+            document.getElementById('hudActiveLens').textContent = activeLensObj.name;
+            document.getElementById('dockedVelocityReadout').textContent = `${zoomSpeed.toFixed(1)}x/s`;
+
+            // 7. Vykreslení hledáčku, PIP a všech sliderů
+            const nowSec = now / 1000;
+            const dpr = window.devicePixelRatio || 1;
+            vfCtx.save();
+            vfCtx.scale(dpr, dpr);
+            drawCameraScene(vfCtx, vfCanvas.width / dpr, vfCanvas.height / dpr, actualZoom, false, nowSec);
+            vfCtx.restore();
+
+            drawPipTracker(actualZoom, nowSec);
+
+            const activeItem = SLIDER_CATALOG.find(s => s.id === state.activeSliderId) || SLIDER_CATALOG[0];
+            renderSliderCanvas(dockedSliderCanvas, activeItem, actualZoom, targetZoom);
+
+            cardCanvases.forEach((c, id) => {
+                const it = SLIDER_CATALOG.find(s => s.id === id);
+                if (it) renderSliderCanvas(c, it, actualZoom, targetZoom);
+            });
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        /*************************************************************************
+         * 9. OEM PŘEPÍNAČE, UI OVLADAČE & JETPACK COMPOSE EXPORT
+         *************************************************************************/
+        function refreshOemControls() {
+            const oem = getOem();
+            const lockSel = document.getElementById('lensLockSelect');
+            lockSel.innerHTML = `<option value="auto" class="bg-slate-900 text-white">AUTO (Logical Switching)</option>`;
+            oem.lenses.forEach(l => {
+                lockSel.innerHTML += `<option value="${l.id}" class="bg-slate-900 text-white">Zamknout: ${l.name}</option>`;
+            });
+            state.lockedLensId = 'auto';
+
+            const quickBox = document.getElementById('quickLensButtons');
+            quickBox.innerHTML = '';
+            const quickStops = oem.lenses.map(l => ({ label: l.short, z: l.zoom }))
+                .concat([{ label: '10x', z: 10 }, { label: '100x', z: 100 }, { label: '400x', z: 400 }]);
+
+            quickStops.forEach(qs => {
+                if (qs.z > state.maxZoomLimit) return;
+                const b = document.createElement('button');
+                b.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/10 hover:bg-teal-400 hover:text-slate-950 text-white transition';
+                b.textContent = qs.label;
+                b.addEventListener('click', () => {
+                    state.flingVelocity = 0;
+                    state.targetNorm = zoomToNorm(qs.z);
+                });
+                quickBox.appendChild(b);
+            });
+
+            state.targetNorm = zoomToNorm(Math.max(getMinZoom(), 1.0));
+            state.actualNorm = state.targetNorm;
+        }
+
+        function setupControls() {
+            document.getElementById('oemProfileSelect').addEventListener('change', e => {
+                state.oemKey = e.target.value;
+                refreshOemControls();
+            });
+
+            document.getElementById('lensLockSelect').addEventListener('change', e => {
+                state.lockedLensId = e.target.value;
+                state.targetNorm = zoomToNorm(getMinZoom());
+            });
+
+            document.getElementById('selPhysicsMode').addEventListener('change', e => state.physicsMode = e.target.value);
+            document.getElementById('selCurveMode').addEventListener('change', e => {
+                const curZ = normToZoom(state.actualNorm);
+                state.curveMode = e.target.value;
+                state.actualNorm = state.targetNorm = zoomToNorm(curZ);
+            });
+            document.getElementById('selMaxZoom').addEventListener('change', e => {
+                const curZ = normToZoom(state.actualNorm);
+                state.maxZoomLimit = parseFloat(e.target.value);
+                refreshOemControls();
+                state.actualNorm = state.targetNorm = zoomToNorm(Math.min(curZ, state.maxZoomLimit));
+            });
+
+            const bindRange = (id, lblId, fn) => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', () => {
+                    document.getElementById(lblId).textContent = fn(parseFloat(el.value));
+                });
+            };
+            bindRange('inpStiffness', 'valStiffness', v => { state.stiffness = v / 100; return `${v}%`; });
+            bindRange('inpInertia', 'valInertia', v => { state.inertiaDecay = v / 100; return `${v}%`; });
+            bindRange('inpAccel', 'valAccel', v => { state.velocityAccel = v / 10; return `${(v / 10).toFixed(1)}x`; });
+            bindRange('inpSnap', 'valSnap', v => { state.snapStrength = v / 100; return `${v}%`; });
+            bindRange('inpHysteresis', 'valHysteresis', v => { state.hysteresisPct = v / 100; return `${v}%`; });
+
+            document.getElementById('chkLensMorph').addEventListener('change', e => state.lensMorph = e.target.checked);
+
+            document.getElementById('btnAudioHaptic').addEventListener('click', () => {
+                state.audioHaptic = !state.audioHaptic;
+                document.getElementById('audioHapticIcon').textContent = state.audioHaptic ? '🔊' : '🔇';
+                if (state.audioHaptic) playHapticTick();
+            });
+
+            document.getElementById('btnTogglePhysicsPanel').addEventListener('click', () => {
+                document.getElementById('physicsControlPanel').classList.toggle('hidden');
+            });
+
+            // Presety fyziky
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = btn.getAttribute('data-preset');
+                    if (p === 'samsung') {
+                        state.physicsMode = 'spring'; state.stiffness = 0.72; state.inertiaDecay = 0.88; state.velocityAccel = 1.8; state.snapStrength = 0.65;
+                    } else if (p === 'cinema') {
+                        state.physicsMode = 'spring'; state.stiffness = 0.28; state.inertiaDecay = 0.95; state.velocityAccel = 1.2; state.snapStrength = 0.2;
+                    } else if (p === 'astro') {
+                        state.physicsMode = 'lerp'; state.stiffness = 0.45; state.inertiaDecay = 0.60; state.velocityAccel = 0.8; state.snapStrength = 0.85;
+                    } else {
+                        state.physicsMode = 'raw'; state.stiffness = 1.0; state.inertiaDecay = 0; state.velocityAccel = 1.0; state.snapStrength = 0;
+                    }
+                    document.getElementById('selPhysicsMode').value = state.physicsMode;
+                    document.getElementById('inpStiffness').value = Math.round(state.stiffness * 100);
+                    document.getElementById('valStiffness').textContent = Math.round(state.stiffness * 100) + '%';
+                    document.getElementById('inpInertia').value = Math.round(state.inertiaDecay * 100);
+                    document.getElementById('valInertia').textContent = Math.round(state.inertiaDecay * 100) + '%';
+                });
+            });
+
+            // Filtry kategorií
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition';
+                    });
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-400 text-slate-950 transition';
+                    buildGalleryCards(btn.getAttribute('data-cat'));
+                });
+            });
+
+            // Styler Modal
+            document.getElementById('btnOpenStyler').addEventListener('click', openStylerModal);
+            document.getElementById('btnCloseStyler').addEventListener('click', () => {
+                document.getElementById('stylerModal').classList.add('hidden');
+                document.getElementById('stylerModal').classList.remove('flex');
+            });
+
+            document.querySelectorAll('.theme-swatch').forEach(sw => {
+                sw.addEventListener('click', () => {
+                    state.accentColor = sw.getAttribute('data-theme-color');
+                    state.secondaryColor = sw.getAttribute('data-theme-sec');
+                    document.documentElement.style.setProperty('--accent', state.accentColor);
+                    updateComposeCode();
+                });
+            });
+
+            bindRange('inpCornerRadius', 'lblCornerRadius', v => { state.cornerRadius = v; updateComposeCode(); return `${v}dp`; });
+            bindRange('inpBgAlpha', 'lblBgAlpha', v => { state.bgAlpha = v / 100; updateComposeCode(); return `${v}%`; });
+            bindRange('inpTickWidth', 'lblTickWidth', v => { state.tickWidth = v / 10; updateComposeCode(); return `${(v / 10).toFixed(1)}dp`; });
+
+            document.getElementById('btnCopyCode').addEventListener('click', () => {
+                const txt = document.getElementById('generatedComposeCode').textContent;
+                const ta = document.createElement('textarea');
+                ta.value = txt;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+
+                const toast = document.getElementById('toastNotification');
+                toast.classList.remove('opacity-0', 'translate-y-3');
+                setTimeout(() => toast.classList.add('opacity-0', 'translate-y-3'), 2200);
+            });
+        }
+
+        function openStylerModal() {
+            const modal = document.getElementById('stylerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateComposeCode();
+        }
+
+        function updateComposeCode() {
+            const item = SLIDER_CATALOG.find(s => s.id === state.activeSliderId) || SLIDER_CATALOG[0];
+            const oem = getOem();
+            const code = `// =========================================================================
+// MODULÁRNÍ JETPACK COMPOSE ZOOM ADAPTER (Návrh pro ObjectDetectorStudio)
+// Aktivní styl: ${item.title}
+// OEM Strategie: ${oem.name} (HW max: ${oem.hwMax}x, SW Crop až ${state.maxZoomLimit}x)
+// =========================================================================
+
+package com.example.llama.agent.ui.studio.zoom
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import com.example.llama.agent.vision.camera.core.ZoomController
+import com.example.llama.agent.vision.camera.strategy.CameraLensInfo
+
+enum class ZoomSliderStyle { ${item.type.toUpperCase()} /* + dalších 23 stylů */ }
+
+data class ZoomPhysicsConfig(
+    val mode: String = "${state.physicsMode.toUpperCase()}",
+    val curve: String = "${state.curveMode.toUpperCase()}",
+    val stiffness: Float = ${state.stiffness.toFixed(2)}f,
+    val inertiaDecay: Float = ${state.inertiaDecay.toFixed(2)}f,
+    val velocityAccel: Float = ${state.velocityAccel.toFixed(1)}f,
+    val snapStrength: Float = ${state.snapStrength.toFixed(2)}f,
+    val lensHysteresisPct: Float = ${state.hysteresisPct.toFixed(2)}f,
+    val accentHex: Long = 0xFF${state.accentColor.replace('#', '').toUpperCase()},
+    val cornerRadiusDp: Int = ${state.cornerRadius}
+)
+
+/**
+ * Samostatný adaptér oddělený od logiky výrobců (Samsung, Xiaomi, Oppo, Vivo, Honor, Pixel).
+ * Čte čočky a limity přímo z CameraCoordinator / ZoomController.
+ */
+@Composable
+fun ModularZoomSliderAdapter(
+    zoomController: ZoomController,
+    availableLenses: List<CameraLensInfo>,
+    activeStyle: ZoomSliderStyle = ZoomSliderStyle.${item.type.toUpperCase()},
+    config: ZoomPhysicsConfig = ZoomPhysicsConfig(),
+    onZoomApplied: (totalZoom: Float, hwZoom: Float, swCrop: Float) -> Unit
+) {
+    // 1. Fyzikální smyčka (withFrameNanos) s dt-nezávislou pružinou + Camera2 HAL throttlingem
+    // 2. Volání zoomController.setZoom(smoothedZoom) -> automaticky řeší HW max + softwareCropFactor
+    // 3. Zpětná vazba pro HUD a PIP Tracker
+}`;
+            document.getElementById('generatedComposeCode').textContent = code;
+        }
+
+        /*************************************************************************
+         * 10. HiDPI RESIZE & START
+         *************************************************************************/
+        function resizeAllCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            const fit = (c) => {
+                if (!c) return;
+                const r = c.getBoundingClientRect();
+                c.width = Math.max(100, Math.floor(r.width * dpr));
+                c.height = Math.max(48, Math.floor(r.height * dpr));
+            };
+            fit(vfCanvas);
+            fit(pipCanvas);
+            fit(dockedSliderCanvas);
+            cardCanvases.forEach(c => fit(c));
+        }
+
+        window.addEventListener('resize', resizeAllCanvases);
+
+        window.onload = function () {
+            refreshOemControls();
+            buildGalleryCards('all');
+            setupControls();
+            resizeAllCanvases();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
